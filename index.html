@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Động từ với giới từ (A1–A2.2)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+    h1 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #eaeaea; }
+    input { width: 100%; padding: 6px; }
+    .correct { background-color: #c8e6c9; } /* xanh */
+    .incorrect { background-color: #ffcdd2; } /* đỏ */
+    .answer { font-size: 0.85em; color: #d32f2f; }
+    button { margin: 10px 5px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    #score { margin-top: 15px; font-weight: bold; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Động từ phản thân & không phản thân (A1–A2.2)</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nghĩa (Tiếng Việt)</th>
+        <th>Nhập tiếng Đức</th>
+      </tr>
+    </thead>
+    <tbody id="verbTable"></tbody>
+  </table>
+
+  <button onclick="checkAnswers()">Kiểm tra kết quả</button>
+  <button onclick="resetAll()">Làm lại</button>
+  <div id="score"></div>
+
+  <script>
+    const verbs = [
+      // === Reflexiv (50) ===
+      {de: "sich freuen auf", vi: "vui mừng về (tương lai)"},
+      {de: "sich freuen über", vi: "vui mừng vì (hiện tại/quá khứ)"},
+      {de: "sich erinnern an", vi: "nhớ về"},
+      {de: "sich interessieren für", vi: "quan tâm đến"},
+      {de: "sich konzentrieren auf", vi: "tập trung vào"},
+      {de: "sich bedanken für", vi: "cảm ơn vì"},
+      {de: "sich beschweren über", vi: "phàn nàn về"},
+      {de: "sich verabreden mit", vi: "hẹn với"},
+      {de: "sich unterhalten mit", vi: "trò chuyện với"},
+      {de: "sich erkundigen nach", vi: "hỏi thăm về"},
+      {de: "sich entscheiden für", vi: "quyết định cho"},
+      {de: "sich kümmern um", vi: "chăm sóc, lo cho"},
+      {de: "sich bewerben um", vi: "nộp đơn xin"},
+      {de: "sich vorbereiten auf", vi: "chuẩn bị cho"},
+      {de: "sich streiten über", vi: "cãi nhau về"},
+      {de: "sich streiten mit", vi: "cãi nhau với"},
+      {de: "sich waschen", vi: "rửa, tắm rửa"},
+      {de: "sich anziehen", vi: "mặc quần áo"},
+      {de: "sich ausziehen", vi: "cởi quần áo"},
+      {de: "sich setzen", vi: "ngồi xuống"},
+      {de: "sich hinlegen", vi: "nằm xuống"},
+      {de: "sich erholen", vi: "nghỉ ngơi"},
+      {de: "sich entspannen", vi: "thư giãn"},
+      {de: "sich beeilen", vi: "vội vã"},
+      {de: "sich verlaufen", vi: "bị lạc"},
+      {de: "sich vorstellen", vi: "giới thiệu bản thân"},
+      {de: "sich entscheiden gegen", vi: "quyết định chống lại"},
+      {de: "sich verlieben in", vi: "yêu ai đó"},
+      {de: "sich trennen von", vi: "chia tay với"},
+      {de: "sich informieren über", vi: "tìm hiểu về"},
+      {de: "sich anmelden für", vi: "đăng ký cho"},
+      {de: "sich abmelden von", vi: "hủy đăng ký khỏi"},
+      {de: "sich orientieren an", vi: "dựa theo"},
+      {de: "sich beschränken auf", vi: "giới hạn vào"},
+      {de: "sich sehnen nach", vi: "khao khát"},
+      {de: "sich unterscheiden von", vi: "khác biệt với"},
+      {de: "sich gewöhnen an", vi: "làm quen với"},
+      {de: "sich erkälten", vi: "bị cảm"},
+      {de: "sich bedanken bei", vi: "cảm ơn ai đó"},
+      {de: "sich entschuldigen bei", vi: "xin lỗi ai đó"},
+      {de: "sich entschuldigen für", vi: "xin lỗi vì"},
+      {de: "sich beschäftigen mit", vi: "bận rộn với"},
+      {de: "sich amüsieren", vi: "giải trí"},
+      {de: "sich langweilen", vi: "chán"},
+      {de: "sich duschen", vi: "tắm"},
+      {de: "sich rasieren", vi: "cạo râu"},
+      {de: "sich schminken", vi: "trang điểm"},
+      {de: "sich umziehen", vi: "thay quần áo"},
+      {de: "sich verloben mit", vi: "đính hôn với"},
+      {de: "sich verheiraten mit", vi: "kết hôn với"},
+
+      // === Nicht reflexiv (50) ===
+      {de: "warten auf", vi: "chờ đợi"},
+      {de: "denken an", vi: "nghĩ về"},
+      {de: "sprechen über", vi: "nói về"},
+      {de: "sprechen mit", vi: "nói chuyện với"},
+      {de: "teilnehmen an", vi: "tham gia vào"},
+      {de: "arbeiten an", vi: "làm việc vào/cho"},
+      {de: "arbeiten mit", vi: "làm việc với"},
+      {de: "bitten um", vi: "xin, yêu cầu"},
+      {de: "danken für", vi: "cảm ơn về"},
+      {de: "lachen über", vi: "cười về"},
+      {de: "fragen nach", vi: "hỏi về"},
+      {de: "abhängen von", vi: "phụ thuộc vào"},
+      {de: "suchen nach", vi: "tìm kiếm"},
+      {de: "hören auf", vi: "nghe lời, dừng lại"},
+      {de: "lesen über", vi: "đọc về"},
+      {de: "schreiben an", vi: "viết cho"},
+      {de: "sprechen von", vi: "nói về"},
+      {de: "bestehen aus", vi: "bao gồm"},
+      {de: "bezahlen für", vi: "trả tiền cho"},
+      {de: "rechnen mit", vi: "tính đến"},
+      {de: "passen zu", vi: "hợp với"},
+      {de: "zählen auf", vi: "trông cậy vào"},
+      {de: "sich erinnern lassen an", vi: "gợi nhớ về"},
+      {de: "sich befassen mit", vi: "xử lý với"},
+      {de: "achten auf", vi: "chú ý đến"},
+      {de: "anfangen mit", vi: "bắt đầu với"},
+      {de: "aufhören mit", vi: "ngừng với"},
+      {de: "erzählen von", vi: "kể về"},
+      {de: "fliehen vor", vi: "chạy trốn khỏi"},
+      {de: "sterben an", vi: "chết vì"},
+      {de: "teilhaben an", vi: "có phần trong"},
+      {de: "zweifeln an", vi: "nghi ngờ"},
+      {de: "schicken an", vi: "gửi cho"},
+      {de: "antworten auf", vi: "trả lời"},
+      {de: "geraten in", vi: "lâm vào"},
+      {de: "sich verlassen auf", vi: "tin tưởng vào"},
+      {de: "stoßen auf", vi: "bắt gặp"},
+      {de: "investieren in", vi: "đầu tư vào"},
+      {de: "sorgen für", vi: "chăm sóc cho"},
+      {de: "überzeugen von", vi: "thuyết phục về"},
+      {de: "zweifeln an", vi: "nghi ngờ"},
+      {de: "sich wenden an", vi: "liên hệ với"},
+      {de: "erkennen an", vi: "nhận ra nhờ"},
+      {de: "hindern an", vi: "ngăn cản"},
+      {de: "denken über", vi: "suy nghĩ về"},
+      {de: "diskutieren über", vi: "thảo luận về"},
+      {de: "protestieren gegen", vi: "phản đối"},
+      {de: "sich engagieren für", vi: "dấn thân cho"},
+      {de: "sich einsetzen für", vi: "cam kết cho"},
+      {de: "sich entscheiden zwischen", vi: "quyết định giữa"}
+    ];
+
+    // Shuffle
+    verbs.sort(() => Math.random() - 0.5);
+
+    const tableBody = document.getElementById("verbTable");
+    verbs.forEach((verb, i) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${verb.vi}</td>
+        <td>
+          <input type="text" id="input-${i}" data-answer="${verb.de}" />
+          <div class="answer" id="answer-${i}"></div>
+        </td>
+      `;
+      tableBody.appendChild(row);
+    });
+
+    function normalize(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function checkAnswers() {
+      let correctCount = 0;
+      verbs.forEach((verb, i) => {
+        const input = document.getElementById("input-" + i);
+        const answerDiv = document.getElementById("answer-" + i);
+        if (normalize(input.value) === normalize(verb.de)) {
+          input.classList.add("correct");
+          input.classList.remove("incorrect");
+          answerDiv.textContent = "";
+          correctCount++;
+        } else {
+          input.classList.add("incorrect");
+          input.classList.remove("correct");
+          answerDiv.textContent = "Đáp án đúng: " + verb.de;
+        }
+      });
+      document.getElementById("score").textContent =
+        `Kết quả: ${correctCount} / ${verbs.length} đúng`;
+    }
+
+    function resetAll() {
+      verbs.forEach((verb, i) => {
+        const input = document.getElementById("input-" + i);
+        const answerDiv = document.getElementById("answer-" + i);
+        input.value = "";
+        input.classList.remove("correct", "incorrect");
+        answerDiv.textContent = "";
+      });
+      document.getElementById("score").textContent = "";
+    }
+  </script>
+</body>
+</html>
